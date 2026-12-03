@@ -13,6 +13,10 @@ BUY_AT, SELL_AT = 2, -2  # score thresholds; anything in between is hold
 MIN_HISTORY = LONG + 1  # enough closes for every rule
 
 
+def label(score: int) -> str:
+    return "buy" if score >= BUY_AT else "sell" if score <= SELL_AT else "hold"
+
+
 def _vote(value: float, low: float, high: float) -> int:
     return 1 if value > high else -1 if value < low else 0
 
@@ -77,7 +81,7 @@ def rule_signal(closes: list[float]) -> dict:
         },
     ]
     score = sum(r["vote"] for r in reasons)
-    signal = "buy" if score >= BUY_AT else "sell" if score <= SELL_AT else "hold"
+    signal = label(score)
     return {
         "signal": signal,
         "score": score,

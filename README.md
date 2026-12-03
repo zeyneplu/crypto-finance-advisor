@@ -72,12 +72,23 @@ Backend only:
   prices. In fixtures mode the signal is computed from the synthetic prices,
   so it describes made-up data.
 
+- A machine-learning layer in the same response (`ml`): a logistic regression
+  that estimates the chance that tomorrow's price closes higher than today's.
+  It is trained on up to a year of daily prices and scored on the most recent
+  quarter, which it never saw during training. The response shows that score
+  next to a naive baseline (always guessing the direction that was most common
+  in training) and a p-value. The model only gets a vote in the buy / sell /
+  hold score if it beat the baseline on those held-out days (p < 0.05).
+  **On the synthetic fixture prices the score carries no information**: they
+  are a random walk, the model does not beat the baseline, it gets no vote,
+  and the response says so. No accuracy on real markets has been measured.
+
   > **Not financial advice.** Every signal response, including errors,
   > carries this disclaimer. Do not trade on these signals.
 - Configuration from environment variables (see `.env.example`).
-- A pytest suite (126 tests).
+- A pytest suite (140 tests).
 
-Not built yet: the machine-learning prediction layer and the front end. The planned steps and the
+Not built yet: the front end. The planned steps and the
 decisions taken so far are in [PLAN.md](PLAN.md).
 
 ## Run it
