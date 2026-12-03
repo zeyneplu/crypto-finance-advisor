@@ -1,0 +1,33 @@
+"""Crypto Finance Advisor backend (Flask application factory)."""
+from flask import Flask, jsonify
+from flask_cors import CORS
+
+from .config import load_config
+
+DISCLAIMER = (
+    "Educational project. Signals are not financial advice; "
+    "do not make investment decisions based on them."
+)
+
+
+def create_app(overrides: dict | None = None) -> Flask:
+    app = Flask(__name__)
+    app.config.update(load_config())
+    if overrides:
+        app.config.update(overrides)
+
+    CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGIN"]}})
+
+    @app.get("/api/health")
+    def health():
+        return jsonify(
+            status="ok",
+            market_data_mode=app.config["MARKET_DATA_MODE"],
+            disclaimer=DISCLAIMER,
+        )
+
+    @app.errorhandler(404)
+    def not_found(_err):
+        return jsonify(error="not found"), 404
+
+    return app

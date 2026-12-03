@@ -1,0 +1,33 @@
+# Build plan
+
+One step per turn. Each step is a runnable, tested increment, committed and pushed to `build`.
+
+## Steps
+
+- [x] 1. Backend skeleton: Flask app factory, `GET /api/health`, env-based config, pytest, `.gitignore`, `.env.example`, honest README.
+- [ ] 2. SQLite layer and expense CRUD API (`/api/expenses`: create, list, update, delete) with input validation.
+- [ ] 3. Automatic expense categorisation: scikit-learn text classifier trained at startup from a small seed CSV in the repo; applied when an expense is created without a category; `POST /api/expenses/classify`.
+- [ ] 4. Automatic expense import and summary: `POST /api/expenses/import` (bank-statement CSV, each row auto-categorised) and `GET /api/expenses/summary` (totals by category and month).
+- [ ] 5. Market-data client: CoinGecko public API (no key) with timeout, short in-memory cache and a fixtures mode; `GET /api/market/prices` and `GET /api/market/history/<asset>`.
+- [ ] 6. Technical indicators (SMA, EMA, RSI, momentum) and a rule-based buy / sell / hold signal with the reasons behind it; `GET /api/signals/<asset>`.
+- [ ] 7. ML prediction layer: scikit-learn classifier on indicator features predicting next-day direction, evaluated on a time-ordered hold-out; its probability is blended into the signal and its hold-out score is reported next to it.
+- [ ] 8. React (Vite) front end scaffold: signals dashboard with a price chart and a permanent "not financial advice" notice.
+- [ ] 9. Front end expenses: add / list / delete, CSV import, spending-by-category summary.
+- [ ] 10. Finish: one-command dev run, GitHub Actions workflow running backend and frontend tests, final README pass.
+
+## Decisions
+
+- **Stack kept as suggested**: Flask, scikit-learn, SQLite (stdlib `sqlite3`, no ORM — the schema is two or three tables), React + Vite.
+- **Market data: CoinGecko public API** — free, no key, has both spot prices and daily history.
+- **Market APIs are blocked from the build container** (CoinGecko, Binance and Coinbase all refused by the egress proxy on 2026-12-03). Market code is therefore tested against sample responses in `backend/tests/fixtures/`. These are hand-written in CoinGecko's documented response shape, not captured from the live API, so the live path is untested until someone runs it on an open network (see "Needs from owner").
+- **No model binaries in git**: the old repo loaded `model.pkl` / `vectorizer.pkl` from disk. Here models are small and are trained in-process at startup from data in the repo or from fetched price history.
+- **Reused from `finance-tracker`**: the idea of classifying an expense description into a category with a bag-of-words Naive Bayes model (`train_model.py`) and serving it from a Flask endpoint (`app.py`). The code itself is ~40 lines and depended on a CSV and pickles that were never committed, so it is rewritten rather than copied. The committed `venv` folder is not carried over.
+- **"Tracks expenses automatically"** is interpreted as: expenses are categorised automatically from their description, and can be bulk-imported from a bank-statement CSV. No bank connection (that would need a paid aggregator account).
+- **App factory layout** (`backend/app/`, `create_app()`) so tests can build an isolated app with their own config and database.
+- **Single user, no login**: it is a local portfolio project; auth would add scope without showing more of the core idea.
+- **Signals are educational only**: every signal response carries a disclaimer field, and the UI shows it permanently.
+
+## Needs from owner
+
+- Nothing blocks the build. No API keys are required.
+- Once steps 5–7 are done: run the app once on a normal network with `MARKET_DATA_MODE=live` to confirm the live CoinGecko path works (it cannot be reached from the build container).

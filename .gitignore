@@ -1,0 +1,22 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and local data
+.env
+*.db
+*.sqlite3
+instance/
+
+# Model binaries are rebuilt from code, never committed
+*.pkl
+*.joblib
+
+# Node
+node_modules/
+dist/
+
+.DS_Store
