@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from .db import get_db
 
@@ -108,6 +108,7 @@ def _to_json(row) -> dict:
         "description": row["description"],
         "amount": row["amount_cents"] / 100,
         "category": row["category"],
+        "category_source": row["category_source"],
         "date": row["date"],
         "created_at": row["created_at"],
     }
@@ -137,16 +138,34 @@ def create_expense():
     values, errors = validate(_json_object(), partial=False)
     if errors:
         return jsonify(errors=errors), 400
-    values.setdefault("category", None)
     values.setdefault("date", date.today().isoformat())
+    if values.get("category"):
+        values["category_source"] = "user"
+    else:
+        values["category"], _ = _categorizer().predict(values["description"])
+        values["category_source"] = "auto"
     db = get_db()
     cur = db.execute(
-        "INSERT INTO expenses (description, amount_cents, category, date) "
-        "VALUES (:description, :amount_cents, :category, :date)",
+        "INSERT INTO expenses (description, amount_cents, category, category_source, date) "
+        "VALUES (:description, :amount_cents, :category, :category_source, :date)",
         values,
     )
     db.commit()
     return jsonify(_to_json(_fetch(cur.lastrowid))), 201
+
+
+def _categorizer():
+    return current_app.extensions["categorizer"]
+
+
+@bp.post("/classify")
+def classify_expense():
+    body = _json_object()
+    description, error = _check_description(body.get("description"))
+    if error:
+        return jsonify(errors={"description": error}), 400
+    category, confidence = _categorizer().predict(description)
+    return jsonify(category=category, confidence=confidence)
 
 
 @bp.get("/<int:expense_id>")
@@ -165,7 +184,9 @@ def update_expense(expense_id):
         return jsonify(errors=errors), 400
     if not values:
         return jsonify(error="no fields to update"), 400
-    # Column names come from CHECKS, never from the request.
+    if "category" in values:
+        values["category_source"] = "user" if values["category"] else None
+    # Column names come from CHECKS (plus category_source), never from the request.
     assignments = ", ".join(f"{column} = :{column}" for column in values)
     db = get_db()
     db.execute(f"UPDATE expenses SET {assignments} WHERE id = :id", {**values, "id": expense_id})

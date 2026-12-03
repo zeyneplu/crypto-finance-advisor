@@ -22,11 +22,22 @@ Backend only:
   | `DELETE` | `/api/expenses/<id>` | Delete |
 
   Invalid input returns `400` with a message per field.
-- Configuration from environment variables (see `.env.example`).
-- A pytest suite (35 tests).
+- Automatic expense categorisation: a small scikit-learn text classifier,
+  trained from a hand-written seed file (`backend/app/data/expense_seed.csv`)
+  each time the server starts. When an expense is created without a category,
+  the classifier fills one in and the expense is marked
+  `"category_source": "auto"`; categories set by a person are marked `"user"`.
+  When it is unsure it answers `other`. It is trained on about 150 example
+  descriptions, so expect mistakes; you can always change the category.
 
-Not built yet: signals, market data, the ML layer, automatic expense
-categorisation and import, and the front end. The planned steps and the
+  | Method | Path | What it does |
+  | --- | --- | --- |
+  | `POST` | `/api/expenses/classify` | Suggest a category for `{"description": ...}` without saving anything |
+- Configuration from environment variables (see `.env.example`).
+- A pytest suite (50 tests).
+
+Not built yet: signals, market data, the ML layer, expense import from CSV,
+spending summaries, and the front end. The planned steps and the
 decisions taken so far are in [PLAN.md](PLAN.md).
 
 ## Run it
@@ -49,6 +60,8 @@ Example:
 curl -X POST http://localhost:5000/api/expenses \
   -H 'Content-Type: application/json' \
   -d '{"description": "Groceries", "amount": 23.40, "category": "food"}'
+curl -X POST http://localhost:5000/api/expenses/classify \
+  -H 'Content-Type: application/json' -d '{"description": "Netflix"}'
 curl http://localhost:5000/api/expenses
 ```
 

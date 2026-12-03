@@ -3,6 +3,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from . import db, expenses
+from .categorizer import ExpenseCategorizer
 from .config import load_config
 
 DISCLAIMER = (
@@ -20,6 +21,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGIN"]}})
 
     db.init_app(app)
+    app.extensions["categorizer"] = ExpenseCategorizer.from_seed()
     app.register_blueprint(expenses.bp)
 
     @app.get("/api/health")

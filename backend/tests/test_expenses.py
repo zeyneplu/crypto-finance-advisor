@@ -25,14 +25,13 @@ def test_create_returns_the_stored_expense(client):
     assert body["created_at"]
 
 
-def test_create_defaults_date_to_today_and_category_to_null(client):
+def test_create_defaults_date_to_today(client):
     from datetime import date
 
     res = client.post("/api/expenses", json={"description": "Bus", "amount": 2})
     assert res.status_code == 201
-    body = res.get_json()
-    assert body["date"] == date.today().isoformat()
-    assert body["category"] is None
+    assert res.get_json()["date"] == date.today().isoformat()
+    # A missing category is filled in automatically: see test_categorizer.py.
 
 
 def test_create_trims_text_and_lowercases_category(client):
