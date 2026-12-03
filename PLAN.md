@@ -6,6 +6,7 @@ One step per turn. Each step is a runnable, tested increment, committed and push
 
 - [x] 1. Backend skeleton: Flask app factory, `GET /api/health`, env-based config, pytest, `.gitignore`, `.env.example`, honest README.
 - [x] 2. SQLite layer and expense CRUD API (`/api/expenses`: create, list, update, delete) with input validation.
+- [x] 2a. Test gate (added at the coordinator's request): a Claude Code Stop hook in `.claude/settings.json` runs `.claude/hooks/run-tests.sh`, so a Claude Code turn cannot end while the test suite fails.
 - [ ] 3. Automatic expense categorisation: scikit-learn text classifier trained at startup from a small seed CSV in the repo; applied when an expense is created without a category; `POST /api/expenses/classify`.
 - [ ] 4. Automatic expense import and summary: `POST /api/expenses/import` (bank-statement CSV, each row auto-categorised) and `GET /api/expenses/summary` (totals by category and month).
 - [ ] 5. Market-data client: CoinGecko public API (no key) with timeout, short in-memory cache and a fixtures mode; `GET /api/market/prices` and `GET /api/market/history/<asset>`.
@@ -26,6 +27,7 @@ One step per turn. Each step is a runnable, tested increment, committed and push
 - **Money is stored as integer cents** (`amount_cents`); the API accepts and returns a decimal number with at most 2 places. Single currency, no currency field.
 - **Expense API contract**: unknown fields and wrong types are rejected with `400 {"errors": {field: message}}` rather than silently coerced; `PUT` is a partial update (only the fields sent change); category is free text, trimmed and lower-cased, nullable until step 3 fills it automatically.
 - **Database path** defaults to `backend/instance/app.db` resolved from the code location, so it does not depend on the directory the server is started from. `python-dotenv` is installed so `flask run` picks up a local `.env`.
+- **Test gate**: `.claude/hooks/run-tests.sh` runs the backend pytest suite (stops at the first failure, 100 s limit). Failing tests exit 2 with the output on stderr, which blocks the turn; `stop_hook_active` true exits 0 at once so it cannot loop; a missing `.venv` is built on the fly, and if that is impossible the script exits 1 (reported, not blocking) rather than trapping a session that has no network. It also prints one line on stdout when it blocks, because the hooks documentation says a Stop hook whose stderr contains "No such file" with blank stdout is treated as a missing script and does not block. The script must be extended when the front end gets tests (step 8).
 - **App factory layout** (`backend/app/`, `create_app()`) so tests can build an isolated app with their own config and database.
 - **Single user, no login**: it is a local portfolio project; auth would add scope without showing more of the core idea.
 - **Signals are educational only**: every signal response carries a disclaimer field, and the UI shows it permanently.

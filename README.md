@@ -51,3 +51,15 @@ curl -X POST http://localhost:5000/api/expenses \
   -d '{"description": "Groceries", "amount": 23.40, "category": "food"}'
 curl http://localhost:5000/api/expenses
 ```
+
+## Test gate for Claude Code sessions
+
+This repo is being built with Claude Code. `.claude/settings.json` registers a
+Stop hook, `.claude/hooks/run-tests.sh`, that runs the test suite whenever a
+Claude Code turn is about to end and sends Claude back to work if a test fails.
+It only affects Claude Code sessions in this repo; it is not a git hook or CI.
+You can run the same check by hand:
+
+```bash
+.claude/hooks/run-tests.sh < /dev/null; echo "exit $?"   # 0 = passing, 2 = failing
+```
