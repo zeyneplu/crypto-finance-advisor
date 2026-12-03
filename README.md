@@ -8,7 +8,22 @@ buy / sell / hold signals for crypto assets and track personal expenses.
 
 ## What works right now
 
-Backend only:
+### Front end (React + Vite)
+
+A single dashboard page, `frontend/`:
+
+- Pick BTC, ETH or SOL; see a 90-day price chart (hover or keyboard to read
+  values, plus a data-table view), the buy / sell / hold signal with each
+  rule's vote and explanation, and the machine-learning panel.
+- The ML panel shows the hold-out accuracy **only next to its baseline**
+  (for example "Hold-out accuracy 57.0% vs baseline 55.7%" on the synthetic
+  BTC prices), with the p-value, the
+  held-out dates, and whether the model was allowed to vote.
+- The "educational, not financial advice" notice is always on screen, and a
+  warning banner appears whenever the backend is serving synthetic prices.
+- Light and dark mode; works at phone width.
+
+### Backend (Flask)
 
 - `GET /api/health`
 - Expense tracking API backed by SQLite, with input validation:
@@ -86,9 +101,9 @@ Backend only:
   > **Not financial advice.** Every signal response, including errors,
   > carries this disclaimer. Do not trade on these signals.
 - Configuration from environment variables (see `.env.example`).
-- A pytest suite (140 tests).
+- A pytest suite (140 tests); the front end has its own Vitest suite (19 tests).
 
-Not built yet: the front end. The planned steps and the
+Not built yet: expense screens in the front end, a one-command start, and CI. The planned steps and the
 decisions taken so far are in [PLAN.md](PLAN.md).
 
 ## Run it
@@ -122,11 +137,26 @@ curl http://localhost:5000/api/market/history/btc?days=7
 curl http://localhost:5000/api/signals/btc
 ```
 
+### Front end
+
+Requires Node 18+. Start the backend first (above, on port 5000), then:
+
+```bash
+cd frontend
+npm ci
+npm run dev        # http://localhost:5173 (forwards /api to :5000)
+npm test           # run the front-end tests
+```
+
+To see the dashboard without network access, start the backend with
+`MARKET_DATA_MODE=fixtures`; the page will then show the synthetic-data banner.
+
 ## Test gate for Claude Code sessions
 
 This repo is being built with Claude Code. `.claude/settings.json` registers a
 Stop hook, `.claude/hooks/run-tests.sh`, that runs the test suite whenever a
-Claude Code turn is about to end and sends Claude back to work if a test fails.
+Claude Code turn is about to end (backend tests, then front-end tests) and
+sends Claude back to work if a test fails.
 It only affects Claude Code sessions in this repo; it is not a git hook or CI.
 You can run the same check by hand:
 

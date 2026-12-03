@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop hook: a Claude Code turn may not end while the test suite is failing.
+# Stop hook: a Claude Code turn may not end while the backend or frontend tests fail.
 #
 #   exit 0  tests pass (or this is the retry after a block; see below)
 #   exit 2  tests fail; the failing output on stderr is handed back to Claude
@@ -39,8 +39,24 @@ if [ ! -x "$py" ] || ! "$py" -c 'import pytest, flask' 2>/dev/null; then
   fi
 fi
 
-output="$(timeout 100 "$py" -m pytest -q -x --no-header -p no:cacheprovider 2>&1)"
+output="$(timeout 70 "$py" -m pytest -q -x --no-header -p no:cacheprovider 2>&1)"
 status=$?
+suite="backend (pytest)"
+
+# Front-end tests, once the backend is green.
+if [ "$status" -eq 0 ] && [ -f "$root/frontend/package.json" ]; then
+  cd "$root/frontend" || exit 1
+  if [ ! -d node_modules ]; then
+    if ! timeout 60 npm ci --no-audit --no-fund >/dev/null 2>&1; then
+      echo "run-tests: could not install frontend dependencies, so frontend tests were not run" >&2
+      exit 1
+    fi
+  fi
+  output="$(timeout 40 npx vitest run --reporter=dot 2>&1)"
+  status=$?
+  suite="frontend (vitest)"
+fi
+
 if [ "$status" -eq 0 ]; then
   exit 0
 fi
@@ -50,9 +66,9 @@ fi
 echo "run-tests: test suite failed"
 {
   if [ "$status" -eq 124 ]; then
-    echo "Tests timed out after 100 seconds."
+    echo "The $suite tests timed out."
   else
-    echo "Tests are failing (pytest exit $status). Fix them before ending the turn:"
+    echo "The $suite tests are failing (exit $status). Fix them before ending the turn:"
   fi
   printf '%s\n' "$output" | tail -n 60
 } >&2
