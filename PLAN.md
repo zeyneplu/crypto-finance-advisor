@@ -15,7 +15,7 @@ One step per turn. Each step is a runnable, tested increment, committed and push
 - [x] 7. ML prediction layer: scikit-learn classifier on indicator features predicting next-day direction, evaluated on a time-ordered hold-out; its probability is blended into the signal and its hold-out score is reported next to it.
 - [x] 8. React (Vite) front end scaffold: signals dashboard with a price chart and a permanent "not financial advice" notice.
 - [x] 9. Front end expenses: add / list / delete, CSV import, spending-by-category summary.
-- [ ] 10. Finish: one-command dev run, GitHub Actions workflow running backend and frontend tests, final README pass.
+- [x] 10. Finish: one-command dev run, GitHub Actions workflow running backend and frontend tests, final README pass.
 
 ## Decisions
 
@@ -47,11 +47,17 @@ One step per turn. Each step is a runnable, tested increment, committed and push
 - **Front-end tests** (Vitest + Testing Library + jsdom) fake only `fetch`, the boundary to Flask, and serve responses recorded from the real backend in fixtures mode (`frontend/src/test/fixtures/`). If the API changes shape, re-record them. The test gate now also runs these tests.
 - **Expenses UI** (step 9): a second tab beside Signals (no router; two views do not need one). Add form (category left blank goes to the classifier and is marked `auto`), per-field server errors shown under each field (`aria-invalid` + `aria-describedby`), CSV import with a one-line result or the list of bad lines, delete without a confirmation step, and a spending-by-category bar chart (one measure, so one hue; names beside the bars; value at each bar tip; table view). After every change the list and summary are re-fetched from the server rather than patched locally, so the screen always matches the database. On phones the expense table becomes two-line rows. The default date is the user's local date; it first used the UTC date, which is the wrong day for part of every day outside UTC, and a test pinned to UTC+14 caught it.
 - **Delete has no undo or confirmation**: kept simple for now; listed under decisions in the step-9 report.
+- **One-command run** (step 10): `scripts/dev.sh [--fixtures]`. On first run it creates `.venv` and installs `frontend/node_modules`, refuses to start if port 5000 or 5173 is taken, and runs Flask and Vite as its own child processes (`exec`, so the pids are the servers). Ctrl-C, SIGTERM, or either server exiting stops both. Checked: SIGINT, SIGTERM and a killed server all left 0 processes and both ports free. A shell script rather than a Makefile or `concurrently`, because it needs no extra tool.
+- **CI** (step 10): GitHub Actions, two jobs (pytest on Python 3.13 in fixtures mode; Vitest + Vite build on Node 22), `permissions: contents: read`, no secrets, checkout without persisted credentials. Actions are pinned to major tags (`@v4`/`@v5`), not commit SHAs; see "Needs from owner".
+- **Screenshots** in `docs/` show synthetic prices and an invented statement (`docs/sample-statement.csv`), and the README says so above them.
 - **App factory layout** (`backend/app/`, `create_app()`) so tests can build an isolated app with their own config and database.
 - **Single user, no login**: it is a local portfolio project; auth would add scope without showing more of the core idea.
 - **Signals are educational only**: every signal response carries a disclaimer field, and the UI shows it permanently.
 
 ## Needs from owner
+
+- **Live data** (still open): allow `api.coingecko.com` for the build environment, or run `./scripts/dev.sh` once on a normal network, to check the live path against the real API. Until then, the ML score and the signals are only demonstrated on synthetic prices.
+- **Pinning CI actions to commit SHAs** (optional hardening): tags can be moved by the action's owner; SHAs cannot. Not done, because the workflow has a read-only token and no secrets, which limits what a compromised action could do.
 
 - **Date format of the owner's bank** (not blocking): import accepts `YYYY-MM-DD` and `DD/MM/YYYY`. If the owner's bank exports US `MM/DD/YYYY`, say so and a per-upload `date_format` option will be added.
 
