@@ -2,14 +2,11 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 
-from . import db, expenses
+from . import db, expenses, market_api
 from .categorizer import ExpenseCategorizer
-from .config import load_config
+from .config import DISCLAIMER, load_config
+from .market import MarketClient
 
-DISCLAIMER = (
-    "Educational project. Signals are not financial advice; "
-    "do not make investment decisions based on them."
-)
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -23,6 +20,8 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     db.init_app(app)
     app.extensions["categorizer"] = ExpenseCategorizer.from_seed()
+    app.extensions["market"] = MarketClient(mode=app.config["MARKET_DATA_MODE"])
+    app.register_blueprint(market_api.bp)
     app.register_blueprint(expenses.bp)
 
     @app.get("/api/health")

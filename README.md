@@ -47,10 +47,24 @@ Backend only:
   A row identical to an expense already stored is skipped, so importing the
   same statement twice adds nothing. If any row is invalid, nothing is imported
   and the response lists the bad lines. Limits: 1 MB, 5000 rows.
-- Configuration from environment variables (see `.env.example`).
-- A pytest suite (73 tests).
+- Market data for bitcoin, ethereum and solana in US dollars:
 
-Not built yet: signals, market data, the ML layer and the front end. The planned steps and the
+  | Method | Path | What it does |
+  | --- | --- | --- |
+  | `GET` | `/api/market/prices` | Current price and 24 h change |
+  | `GET` | `/api/market/history/<asset>?days=90` | Daily prices, 1–365 days; asset by id or ticker (`btc`) |
+
+  `MARKET_DATA_MODE=live` (the default) calls the free CoinGecko API, which
+  needs no key; responses are cached for a minute (prices) or 15 minutes
+  (history). **The live mode has not yet been run against the real API**: it
+  was built where CoinGecko is unreachable, and is tested only against
+  CoinGecko's documented response format. `MARKET_DATA_MODE=fixtures` serves
+  **synthetic, made-up prices** from `backend/app/data/market_fixtures/` so the
+  app and tests work offline; they are not real market history.
+- Configuration from environment variables (see `.env.example`).
+- A pytest suite (98 tests).
+
+Not built yet: buy / sell / hold signals, the ML layer and the front end. The planned steps and the
 decisions taken so far are in [PLAN.md](PLAN.md).
 
 ## Run it
@@ -77,6 +91,10 @@ curl -X POST http://localhost:5000/api/expenses/classify \
   -H 'Content-Type: application/json' -d '{"description": "Netflix"}'
 curl -F file=@statement.csv http://localhost:5000/api/expenses/import
 curl http://localhost:5000/api/expenses/summary
+
+# Offline, with synthetic prices:
+MARKET_DATA_MODE=fixtures ../.venv/bin/flask --app wsgi run
+curl http://localhost:5000/api/market/history/btc?days=7
 ```
 
 ## Test gate for Claude Code sessions

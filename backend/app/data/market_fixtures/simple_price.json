@@ -1,0 +1,17 @@
+{
+  "bitcoin": {
+    "usd": 77894.65,
+    "usd_24h_change": 2.100813,
+    "last_updated_at": 1796047200
+  },
+  "ethereum": {
+    "usd": 3784.03,
+    "usd_24h_change": -0.144873,
+    "last_updated_at": 1796047200
+  },
+  "solana": {
+    "usd": 100.76,
+    "usd_24h_change": -1.639984,
+    "last_updated_at": 1796047200
+  }
+}

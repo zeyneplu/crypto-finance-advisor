@@ -3,6 +3,11 @@ import os
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+DISCLAIMER = (
+    "Educational project. Signals are not financial advice; "
+    "do not make investment decisions based on them."
+)
+
 DEFAULT_DATABASE_PATH = str(BACKEND_DIR / "instance" / "app.db")
 
 
