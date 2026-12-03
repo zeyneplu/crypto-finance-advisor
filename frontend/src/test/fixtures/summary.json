@@ -1,0 +1,40 @@
+{
+    "by_category": [
+        {
+            "category": "housing",
+            "count": 1,
+            "total": 450.0
+        },
+        {
+            "category": "groceries",
+            "count": 1,
+            "total": 34.27
+        },
+        {
+            "category": "transport",
+            "count": 1,
+            "total": 23.4
+        },
+        {
+            "category": "subscriptions",
+            "count": 1,
+            "total": 11.99
+        },
+        {
+            "category": "food",
+            "count": 1,
+            "total": 4.5
+        }
+    ],
+    "by_month": [
+        {
+            "count": 5,
+            "month": "2026-11",
+            "total": 524.16
+        }
+    ],
+    "count": 5,
+    "from": null,
+    "to": null,
+    "total": 524.16
+}

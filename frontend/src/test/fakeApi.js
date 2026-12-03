@@ -16,14 +16,27 @@ export const recorded = {
 export const clone = (x) => JSON.parse(JSON.stringify(x))
 
 function respond(status, body) {
-  return Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(clone(body)) })
+  return Promise.resolve({
+    ok: status < 400,
+    status,
+    json: () => (body === undefined ? Promise.reject(new SyntaxError('no body')) : Promise.resolve(clone(body))),
+  })
 }
 
-// routes: url -> body | {status, body} | Error
+// routes: "url" (GET) or "METHOD url" -> body | {status, body} | Error,
+// or an array of those, served in order (the last one repeats).
 export function installFetch(routes = recorded) {
-  const fetchMock = vi.fn((url) => {
-    const route = routes[url]
-    if (route === undefined) return respond(404, { error: `no fake route for ${url}` })
+  const served = {}
+  const fetchMock = vi.fn((url, options = {}) => {
+    const method = (options.method || 'GET').toUpperCase()
+    const key = method === 'GET' && url in routes ? url : `${method} ${url}`
+    let route = routes[key]
+    if (Array.isArray(route)) {
+      const i = served[key] || 0
+      served[key] = i + 1
+      route = route[Math.min(i, route.length - 1)]
+    }
+    if (route === undefined) return respond(404, { error: `no fake route for ${key}` })
     if (route instanceof Error) return Promise.reject(route)
     if (route && route.status) return respond(route.status, route.body)
     return respond(200, route)

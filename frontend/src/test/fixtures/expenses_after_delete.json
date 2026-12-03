@@ -1,0 +1,40 @@
+{
+    "expenses": [
+        {
+            "amount": 23.4,
+            "category": "transport",
+            "category_source": "auto",
+            "created_at": "2026-12-03T22:36:03Z",
+            "date": "2026-11-06",
+            "description": "Train ticket home",
+            "id": 4
+        },
+        {
+            "amount": 11.99,
+            "category": "subscriptions",
+            "category_source": "auto",
+            "created_at": "2026-12-03T22:36:03Z",
+            "date": "2026-11-05",
+            "description": "Spotify",
+            "id": 3
+        },
+        {
+            "amount": 450.0,
+            "category": "housing",
+            "category_source": "auto",
+            "created_at": "2026-12-03T22:36:03Z",
+            "date": "2026-11-03",
+            "description": "Monthly rent",
+            "id": 2
+        },
+        {
+            "amount": 34.27,
+            "category": "groceries",
+            "category_source": "auto",
+            "created_at": "2026-12-03T22:36:03Z",
+            "date": "2026-11-02",
+            "description": "Tesco groceries",
+            "id": 1
+        }
+    ]
+}

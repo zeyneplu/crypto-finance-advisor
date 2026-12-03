@@ -1,29 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { tick, usd } from '../format'
+import useWidth from '../useWidth'
 
 // Single-series line chart in plain SVG (no chart library):
 // 2px line, 10% area wash, end dot with a surface ring and a direct end label,
 // hairline grid, crosshair + tooltip on hover and keyboard, and a table view.
-// Drawn at the container's real width (not scaled), so text stays legible on
-// a phone. 640 is the fallback where layout cannot be measured (tests, SSR).
-const DEFAULT_W = 640
 const H = 240
 const PAD = { top: 16, right: 92, bottom: 28, left: 60 }
-
-function useWidth(ref) {
-  const [width, setWidth] = useState(DEFAULT_W)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry.contentRect.width)
-      if (w > 0) setWidth(Math.max(300, w))
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [ref])
-  return width
-}
 
 function niceTicks(min, max, count = 4) {
   const span = max - min || Math.abs(max) || 1

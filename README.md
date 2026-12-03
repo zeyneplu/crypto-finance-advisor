@@ -10,7 +10,9 @@ buy / sell / hold signals for crypto assets and track personal expenses.
 
 ### Front end (React + Vite)
 
-A single dashboard page, `frontend/`:
+One page with two tabs, `frontend/`:
+
+**Signals**
 
 - Pick BTC, ETH or SOL; see a 90-day price chart (hover or keyboard to read
   values, plus a data-table view), the buy / sell / hold signal with each
@@ -21,7 +23,18 @@ A single dashboard page, `frontend/`:
   held-out dates, and whether the model was allowed to vote.
 - The "educational, not financial advice" notice is always on screen, and a
   warning banner appears whenever the backend is serving synthetic prices.
-- Light and dark mode; works at phone width.
+
+**Expenses**
+
+- Add an expense; leave the category blank and the classifier picks one
+  (shown with an "auto" tag). Invalid input shows the server's message under
+  the field.
+- Import a bank-statement CSV; the page reports how many rows were imported
+  and how many were skipped as income or duplicates, or lists the bad lines.
+- Delete expenses (immediately, no undo).
+- Spending by category: total plus a bar chart, with a table view.
+
+Both tabs work in light and dark mode and at phone width.
 
 ### Backend (Flask)
 
@@ -101,9 +114,9 @@ A single dashboard page, `frontend/`:
   > **Not financial advice.** Every signal response, including errors,
   > carries this disclaimer. Do not trade on these signals.
 - Configuration from environment variables (see `.env.example`).
-- A pytest suite (140 tests); the front end has its own Vitest suite (19 tests).
+- A pytest suite (140 tests); the front end has its own Vitest suite (35 tests).
 
-Not built yet: expense screens in the front end, a one-command start, and CI. The planned steps and the
+Not built yet: a one-command start and CI. The planned steps and the
 decisions taken so far are in [PLAN.md](PLAN.md).
 
 ## Run it

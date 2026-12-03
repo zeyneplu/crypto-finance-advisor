@@ -1,0 +1,7 @@
+{
+    "error": "no rows were imported; fix these lines",
+    "row_errors": {
+        "3": "date must be YYYY-MM-DD or DD/MM/YYYY",
+        "4": "description is empty"
+    }
+}

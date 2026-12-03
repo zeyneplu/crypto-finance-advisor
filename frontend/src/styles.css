@@ -85,11 +85,11 @@ h2 { font-size: 1rem; margin: 0 0 12px; }
 }
 .filters button[aria-pressed='true'] { border-color: var(--series-1); box-shadow: inset 0 0 0 1px var(--series-1); font-weight: 600; }
 
-main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; transition: opacity 0.15s; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; transition: opacity 0.15s; }
 main.stale { opacity: 0.5; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
 .card.wide { grid-column: 1 / -1; }
-@media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { main { grid-template-columns: minmax(0, 1fr); } }
 
 .signal-line { display: flex; align-items: baseline; gap: 12px; margin: 0 0 4px; }
 .signal { font-size: 2rem; font-weight: 700; letter-spacing: 0.02em; }
@@ -130,3 +130,67 @@ figcaption { font-size: 0.85rem; margin-top: 6px; }
 details { margin-top: 8px; font-size: 0.9rem; }
 details table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
 details th, details td { text-align: left; padding: 2px 16px 2px 0; border-bottom: 1px solid var(--grid); }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--grid); margin: 8px 0 16px; }
+.tabs [role='tab'] {
+  font: inherit; font-weight: 600; padding: 8px 14px; background: none; color: var(--text-2);
+  border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer;
+}
+.tabs [role='tab'][aria-selected='true'] { color: var(--text); border-bottom-color: var(--series-1); }
+
+/* Expenses */
+.expense-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 700px) { .expense-grid { grid-template-columns: minmax(0, 1fr); } }
+.status:empty { display: none; }
+.status { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+.error ul { margin: 4px 0 0; padding-left: 20px; }
+.error p { margin: 0; }
+.expense-form { display: grid; gap: 10px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 0.85rem; color: var(--text-2); }
+.field input {
+  font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--axis);
+  background: var(--surface); color: var(--text); min-width: 0; width: 100%;
+}
+.field input[aria-invalid='true'] { border-color: var(--bad); }
+.field-error { color: var(--bad); font-size: 0.85rem; }
+form button[type='submit'] {
+  font: inherit; font-weight: 600; justify-self: start; padding: 6px 16px; border-radius: 8px;
+  border: 1px solid var(--series-1); background: var(--series-1); color: #fff; cursor: pointer;
+}
+form button[type='submit']:disabled { opacity: 0.5; cursor: default; }
+.small { font-size: 0.85rem; }
+.total { margin: 0 0 12px; }
+.total strong { font-size: 1.4rem; }
+.table-scroll { overflow-x: auto; }
+.expense-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.expense-table th, .expense-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+.expense-table th { color: var(--text-2); font-weight: 600; font-size: 0.85rem; }
+.expense-table .num { text-align: right; }
+.badge {
+  margin-left: 6px; font-size: 0.75rem; padding: 0 6px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--text-2);
+}
+.link-button { font: inherit; background: none; border: none; color: var(--series-1); cursor: pointer; padding: 0; }
+.link-button:hover { text-decoration: underline; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bar { fill: var(--series-1); }
+.bar-label { font-size: 12px; }
+.bar-value { fill: var(--text); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.expense-table td:first-child, .expense-table .num { white-space: nowrap; }
+
+/* Phone: each expense becomes a two-line row instead of a wide table. */
+@media (max-width: 560px) {
+  .expense-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .expense-table tr {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px;
+    grid-template-areas: 'desc amount' 'meta delete'; padding: 8px 0; border-bottom: 1px solid var(--grid);
+  }
+  .expense-table td { border: none; padding: 0; }
+  .expense-table td:nth-child(1) { grid-area: meta; color: var(--text-2); font-size: 0.85rem; }
+  .expense-table td:nth-child(2) { grid-area: desc; font-weight: 600; }
+  .expense-table td:nth-child(3) { grid-area: meta; padding-left: 92px; font-size: 0.85rem; }
+  .expense-table td:nth-child(4) { grid-area: amount; }
+  .expense-table td:nth-child(5) { grid-area: delete; text-align: right; font-size: 0.85rem; }
+}
