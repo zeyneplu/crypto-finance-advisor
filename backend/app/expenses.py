@@ -1,9 +1,11 @@
 """Expense CRUD API. Amounts are stored as integer cents to avoid float drift."""
+from collections import Counter
 from datetime import date
 from decimal import Decimal
 
 from flask import Blueprint, current_app, jsonify, request
 
+from . import importer
 from .db import get_db
 
 bp = Blueprint("expenses", __name__, url_prefix="/api/expenses")
@@ -166,6 +168,107 @@ def classify_expense():
         return jsonify(errors={"description": error}), 400
     category, confidence = _categorizer().predict(description)
     return jsonify(category=category, confidence=confidence)
+
+
+@bp.post("/import")
+def import_expenses():
+    upload = request.files.get("file")
+    if upload is None:
+        return jsonify(error='send the CSV as a multipart form field named "file"'), 400
+    try:
+        parsed = importer.parse_csv(upload.read())
+    except importer.ImportFileError as err:
+        return jsonify(error=str(err)), 400
+    if parsed.errors:
+        return jsonify(error="no rows were imported; fix these lines", row_errors=parsed.errors), 400
+
+    rows, skipped_income = importer.split_income(parsed.rows)
+    db = get_db()
+    existing = Counter(
+        (r["date"], r["description"], r["amount_cents"])
+        for r in db.execute("SELECT date, description, amount_cents FROM expenses")
+    )
+    rows, skipped_duplicates = importer.drop_duplicates(rows, existing)
+
+    categorizer = _categorizer()
+    records = []
+    for row in rows:
+        if row.category:
+            category, source = row.category, "user"
+        else:
+            (category, _), source = categorizer.predict(row.description), "auto"
+        records.append((row.description, row.amount_cents, category, source, row.date))
+    with db:  # one transaction: all rows or none
+        db.executemany(
+            "INSERT INTO expenses (description, amount_cents, category, category_source, date) "
+            "VALUES (?, ?, ?, ?, ?)",
+            records,
+        )
+    return (
+        jsonify(
+            imported=len(records),
+            skipped_income=skipped_income,
+            skipped_duplicates=skipped_duplicates,
+        ),
+        201,
+    )
+
+
+def _range_arg(name):
+    value = request.args.get(name)
+    if value is None:
+        return None, None
+    checked, error = _check_date(value)
+    return checked, (f"{name} {error}" if error else None)
+
+
+def _cents(value):
+    return round(value / 100, 2)
+
+
+@bp.get("/summary")
+def summary():
+    start, error_from = _range_arg("from")
+    end, error_to = _range_arg("to")
+    if error_from or error_to:
+        return jsonify(error=error_from or error_to), 400
+    if start and end and start > end:
+        return jsonify(error="from must not be after to"), 400
+
+    where, params = [], []
+    if start:
+        where.append("date >= ?")
+        params.append(start)
+    if end:
+        where.append("date <= ?")
+        params.append(end)
+    clause = f"WHERE {' AND '.join(where)}" if where else ""
+    db = get_db()
+    total, count = db.execute(
+        f"SELECT COALESCE(SUM(amount_cents), 0), COUNT(*) FROM expenses {clause}", params
+    ).fetchone()
+    by_category = db.execute(
+        f"SELECT COALESCE(category, 'uncategorised') AS category, SUM(amount_cents) AS cents, "
+        f"COUNT(*) AS n FROM expenses {clause} GROUP BY 1 ORDER BY cents DESC, category",
+        params,
+    ).fetchall()
+    by_month = db.execute(
+        f"SELECT substr(date, 1, 7) AS month, SUM(amount_cents) AS cents, COUNT(*) AS n "
+        f"FROM expenses {clause} GROUP BY 1 ORDER BY 1",
+        params,
+    ).fetchall()
+    return jsonify(
+        {
+            "from": start,
+            "to": end,
+            "total": _cents(total),
+            "count": count,
+            "by_category": [
+                {"category": r["category"], "total": _cents(r["cents"]), "count": r["n"]} for r in by_category
+            ],
+            "by_month": [{"month": r["month"], "total": _cents(r["cents"]), "count": r["n"]} for r in by_month],
+        }
+    )
 
 
 @bp.get("/<int:expense_id>")

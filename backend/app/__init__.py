@@ -14,6 +14,7 @@ DISCLAIMER = (
 
 def create_app(overrides: dict | None = None) -> Flask:
     app = Flask(__name__)
+    app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024  # 1 MB: bounds CSV uploads
     app.config.update(load_config())
     if overrides:
         app.config.update(overrides)
@@ -35,6 +36,10 @@ def create_app(overrides: dict | None = None) -> Flask:
     @app.errorhandler(404)
     def not_found(_err):
         return jsonify(error="not found"), 404
+
+    @app.errorhandler(413)
+    def too_large(_err):
+        return jsonify(error="upload is larger than 1 MB"), 413
 
     @app.errorhandler(405)
     def method_not_allowed(_err):

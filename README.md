@@ -33,11 +33,24 @@ Backend only:
   | Method | Path | What it does |
   | --- | --- | --- |
   | `POST` | `/api/expenses/classify` | Suggest a category for `{"description": ...}` without saving anything |
-- Configuration from environment variables (see `.env.example`).
-- A pytest suite (50 tests).
+- Bank-statement CSV import and a spending summary:
 
-Not built yet: signals, market data, the ML layer, expense import from CSV,
-spending summaries, and the front end. The planned steps and the
+  | Method | Path | What it does |
+  | --- | --- | --- |
+  | `POST` | `/api/expenses/import` | Upload a CSV as form field `file`; rows without a category are categorised automatically |
+  | `GET` | `/api/expenses/summary` | Totals by category and by month; optional `from` / `to` dates |
+
+  The CSV needs `date`, `description` and `amount` columns (common bank names
+  such as `Transaction Date` or `Details` also work) and may have `category`.
+  Dates are `YYYY-MM-DD` or `DD/MM/YYYY`. If amounts have both signs, negative
+  ones are treated as spending and positive ones (income, refunds) are skipped.
+  A row identical to an expense already stored is skipped, so importing the
+  same statement twice adds nothing. If any row is invalid, nothing is imported
+  and the response lists the bad lines. Limits: 1 MB, 5000 rows.
+- Configuration from environment variables (see `.env.example`).
+- A pytest suite (73 tests).
+
+Not built yet: signals, market data, the ML layer and the front end. The planned steps and the
 decisions taken so far are in [PLAN.md](PLAN.md).
 
 ## Run it
@@ -62,7 +75,8 @@ curl -X POST http://localhost:5000/api/expenses \
   -d '{"description": "Groceries", "amount": 23.40, "category": "food"}'
 curl -X POST http://localhost:5000/api/expenses/classify \
   -H 'Content-Type: application/json' -d '{"description": "Netflix"}'
-curl http://localhost:5000/api/expenses
+curl -F file=@statement.csv http://localhost:5000/api/expenses/import
+curl http://localhost:5000/api/expenses/summary
 ```
 
 ## Test gate for Claude Code sessions
