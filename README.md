@@ -61,10 +61,23 @@ Backend only:
   CoinGecko's documented response format. `MARKET_DATA_MODE=fixtures` serves
   **synthetic, made-up prices** from `backend/app/data/market_fixtures/` so the
   app and tests work offline; they are not real market history.
-- Configuration from environment variables (see `.env.example`).
-- A pytest suite (98 tests).
+- A rule-based buy / sell / hold signal per asset, `GET /api/signals/<asset>`
+  (for example `/api/signals/btc`). Four textbook indicator rules each vote
+  +1, 0 or -1, and the votes are added up: 20- vs 50-day moving average
+  (trend), price vs 20-day exponential average, 14-day momentum, and 14-day
+  RSI. A score of 2 or more is "buy", -2 or less is "sell", anything else is
+  "hold". The response shows every indicator value and each rule's vote with a
+  one-line explanation. The rules and thresholds are standard textbook
+  defaults; they have **not been backtested** and say nothing about future
+  prices. In fixtures mode the signal is computed from the synthetic prices,
+  so it describes made-up data.
 
-Not built yet: buy / sell / hold signals, the ML layer and the front end. The planned steps and the
+  > **Not financial advice.** Every signal response, including errors,
+  > carries this disclaimer. Do not trade on these signals.
+- Configuration from environment variables (see `.env.example`).
+- A pytest suite (126 tests).
+
+Not built yet: the machine-learning prediction layer and the front end. The planned steps and the
 decisions taken so far are in [PLAN.md](PLAN.md).
 
 ## Run it
@@ -95,6 +108,7 @@ curl http://localhost:5000/api/expenses/summary
 # Offline, with synthetic prices:
 MARKET_DATA_MODE=fixtures ../.venv/bin/flask --app wsgi run
 curl http://localhost:5000/api/market/history/btc?days=7
+curl http://localhost:5000/api/signals/btc
 ```
 
 ## Test gate for Claude Code sessions

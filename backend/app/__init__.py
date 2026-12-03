@@ -2,7 +2,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 
-from . import db, expenses, market_api
+from . import db, expenses, market_api, signals_api
 from .categorizer import ExpenseCategorizer
 from .config import DISCLAIMER, load_config
 from .market import MarketClient
@@ -22,6 +22,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.extensions["categorizer"] = ExpenseCategorizer.from_seed()
     app.extensions["market"] = MarketClient(mode=app.config["MARKET_DATA_MODE"])
     app.register_blueprint(market_api.bp)
+    app.register_blueprint(signals_api.bp)
     app.register_blueprint(expenses.bp)
 
     @app.get("/api/health")

@@ -11,7 +11,7 @@ One step per turn. Each step is a runnable, tested increment, committed and push
 - [x] 3. Automatic expense categorisation: scikit-learn text classifier trained at startup from a small seed CSV in the repo; applied when an expense is created without a category; `POST /api/expenses/classify`.
 - [x] 4. Automatic expense import and summary: `POST /api/expenses/import` (bank-statement CSV, each row auto-categorised) and `GET /api/expenses/summary` (totals by category and month).
 - [x] 5. Market-data client: CoinGecko public API (no key) with timeout, short in-memory cache and a fixtures mode; `GET /api/market/prices` and `GET /api/market/history/<asset>`.
-- [ ] 6. Technical indicators (SMA, EMA, RSI, momentum) and a rule-based buy / sell / hold signal with the reasons behind it; `GET /api/signals/<asset>`.
+- [x] 6. Technical indicators (SMA, EMA, RSI, momentum) and a rule-based buy / sell / hold signal with the reasons behind it; `GET /api/signals/<asset>`.
 - [ ] 7. ML prediction layer: scikit-learn classifier on indicator features predicting next-day direction, evaluated on a time-ordered hold-out; its probability is blended into the signal and its hold-out score is reported next to it.
 - [ ] 8. React (Vite) front end scaffold: signals dashboard with a price chart and a permanent "not financial advice" notice.
 - [ ] 9. Front end expenses: add / list / delete, CSV import, spending-by-category summary.
@@ -38,6 +38,8 @@ One step per turn. Each step is a runnable, tested increment, committed and push
 - **All-or-nothing import**: one bad row rejects the whole file with per-line errors (spreadsheet line numbers), so a corrected file can be re-uploaded without half an import left behind. The insert itself is one transaction.
 - **Duplicate protection**: a row matching an existing expense on date, description and amount is skipped, counted per copy (two identical coffees in the file and one already stored → one imported). Re-importing the same statement therefore adds nothing. Trade-off: a genuinely repeated purchase that was also typed in by hand is merged.
 - **Summary**: `GET /api/expenses/summary?from=&to=` (inclusive, both optional) returns total, count, per-category (largest first, `null` shown as `uncategorised`) and per-month totals, summed in integer cents.
+- **Signal rules** (step 6): four textbook rules on daily closes, each voting -1 / 0 / +1: trend (SMA20 vs SMA50), price vs EMA20, 14-day momentum outside a ±5 % band, and RSI14 read contrarian (above 70 votes sell, below 30 votes buy). Score = sum of votes; ≥ 2 is buy, ≤ -2 is sell, otherwise hold. Needs 51 closes; the route fetches 120 days and answers 422 if fewer come back. RSI uses Wilder's smoothing; EMA is seeded with the SMA. The thresholds are common defaults, **not tuned and not backtested**, and the rules partly disagree by design (trend-following vs contrarian RSI), which pushes mixed markets to hold. A comparison against tolerance (1e-9 × price) stops float noise on a flat series from casting votes; a test shows that without it a flat price of 77894.65 reads as an uptrend.
+- **Disclaimer on every signal response**, errors included (404, 422, 502).
 - **App factory layout** (`backend/app/`, `create_app()`) so tests can build an isolated app with their own config and database.
 - **Single user, no login**: it is a local portfolio project; auth would add scope without showing more of the core idea.
 - **Signals are educational only**: every signal response carries a disclaimer field, and the UI shows it permanently.
