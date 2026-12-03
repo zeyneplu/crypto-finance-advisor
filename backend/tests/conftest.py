@@ -4,6 +4,12 @@ from app import create_app
 
 
 @pytest.fixture
-def client():
-    app = create_app({"TESTING": True, "MARKET_DATA_MODE": "fixtures"})
+def client(tmp_path):
+    app = create_app(
+        {
+            "TESTING": True,
+            "MARKET_DATA_MODE": "fixtures",
+            "DATABASE_PATH": str(tmp_path / "test.db"),
+        }
+    )
     return app.test_client()

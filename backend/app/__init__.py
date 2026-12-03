@@ -2,6 +2,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 
+from . import db, expenses
 from .config import load_config
 
 DISCLAIMER = (
@@ -18,6 +19,9 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGIN"]}})
 
+    db.init_app(app)
+    app.register_blueprint(expenses.bp)
+
     @app.get("/api/health")
     def health():
         return jsonify(
@@ -29,5 +33,9 @@ def create_app(overrides: dict | None = None) -> Flask:
     @app.errorhandler(404)
     def not_found(_err):
         return jsonify(error="not found"), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(_err):
+        return jsonify(error="method not allowed"), 405
 
     return app
