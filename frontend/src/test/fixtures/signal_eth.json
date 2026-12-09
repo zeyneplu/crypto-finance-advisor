@@ -1,0 +1,74 @@
+{
+    "as_of": "2026-11-30",
+    "disclaimer": "Educational project. Signals are not financial advice; do not make investment decisions based on them.",
+    "id": "ethereum",
+    "indicators": {
+        "ema_20": 3870.19,
+        "momentum_14_pct": -4.76,
+        "rsi_14": 48.97,
+        "sma_20": 3896.23,
+        "sma_50": 3614.38
+    },
+    "method": "rule-based",
+    "ml": {
+        "counted_in_signal": false,
+        "direction": "up",
+        "features": [
+            "return_1d_pct",
+            "return_5d_pct",
+            "momentum_14_pct",
+            "rsi_14",
+            "price_vs_sma20_pct",
+            "sma20_vs_sma50_pct",
+            "price_vs_ema20_pct",
+            "volatility_10d_pct"
+        ],
+        "holdout": {
+            "accuracy": 0.544,
+            "baseline_accuracy": 0.557,
+            "n_test": 79,
+            "n_train": 236,
+            "p_value": 0.6343,
+            "test_end": "2026-11-29",
+            "test_start": "2026-09-12",
+            "train_end": "2026-09-11"
+        },
+        "model": "logistic_regression",
+        "note": "These prices are synthetic (a random walk), so this hold-out score carries no information about any real market. The model is shown for demonstration only.",
+        "prob_up": 0.535,
+        "target": "next-day direction (up or down)",
+        "vote": 0
+    },
+    "price": 3784.03,
+    "reasons": [
+        {
+            "explanation": "20-day average is above the 50-day average (uptrend)",
+            "rule": "trend",
+            "value": 281.85,
+            "vote": 1
+        },
+        {
+            "explanation": "price is below its 20-day exponential average",
+            "rule": "price_vs_ema",
+            "value": -86.16,
+            "vote": -1
+        },
+        {
+            "explanation": "price moved less than 5% over 14 days",
+            "rule": "momentum",
+            "value": -4.76,
+            "vote": 0
+        },
+        {
+            "explanation": "RSI between 30 and 70: neutral",
+            "rule": "rsi",
+            "value": 48.97,
+            "vote": 0
+        }
+    ],
+    "score": 0,
+    "signal": "hold",
+    "source": "fixtures",
+    "symbol": "ETH",
+    "vs_currency": "usd"
+}

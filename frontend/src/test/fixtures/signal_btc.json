@@ -1,0 +1,74 @@
+{
+    "as_of": "2026-11-30",
+    "disclaimer": "Educational project. Signals are not financial advice; do not make investment decisions based on them.",
+    "id": "bitcoin",
+    "indicators": {
+        "ema_20": 74078.15,
+        "momentum_14_pct": 0.21,
+        "rsi_14": 61.1,
+        "sma_20": 75144.72,
+        "sma_50": 69730.35
+    },
+    "method": "rule-based",
+    "ml": {
+        "counted_in_signal": false,
+        "direction": "up",
+        "features": [
+            "return_1d_pct",
+            "return_5d_pct",
+            "momentum_14_pct",
+            "rsi_14",
+            "price_vs_sma20_pct",
+            "sma20_vs_sma50_pct",
+            "price_vs_ema20_pct",
+            "volatility_10d_pct"
+        ],
+        "holdout": {
+            "accuracy": 0.57,
+            "baseline_accuracy": 0.557,
+            "n_test": 79,
+            "n_train": 236,
+            "p_value": 0.4567,
+            "test_end": "2026-11-29",
+            "test_start": "2026-09-12",
+            "train_end": "2026-09-11"
+        },
+        "model": "logistic_regression",
+        "note": "These prices are synthetic (a random walk), so this hold-out score carries no information about any real market. The model is shown for demonstration only.",
+        "prob_up": 0.526,
+        "target": "next-day direction (up or down)",
+        "vote": 0
+    },
+    "price": 77894.65,
+    "reasons": [
+        {
+            "explanation": "20-day average is above the 50-day average (uptrend)",
+            "rule": "trend",
+            "value": 5414.37,
+            "vote": 1
+        },
+        {
+            "explanation": "price is above its 20-day exponential average",
+            "rule": "price_vs_ema",
+            "value": 3816.5,
+            "vote": 1
+        },
+        {
+            "explanation": "price moved less than 5% over 14 days",
+            "rule": "momentum",
+            "value": 0.21,
+            "vote": 0
+        },
+        {
+            "explanation": "RSI between 30 and 70: neutral",
+            "rule": "rsi",
+            "value": 61.1,
+            "vote": 0
+        }
+    ],
+    "score": 2,
+    "signal": "buy",
+    "source": "fixtures",
+    "symbol": "BTC",
+    "vs_currency": "usd"
+}

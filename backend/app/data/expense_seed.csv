@@ -1,0 +1,153 @@
+description,category
+Burger and fries at a diner,food
+Takeaway curry,food
+Coffee at Starbucks,food
+Cappuccino and croissant,food
+Dinner at an Italian restaurant,food
+McDonalds meal,food
+Kebab after the lecture,food
+Food delivery from Deliveroo,food
+Uber Eats order,food
+Breakfast at the campus cafe,food
+Bubble tea,food
+Lunch at the canteen,food
+Ramen restaurant,food
+Bakery sandwich,food
+Tesco groceries,groceries
+Grocery shopping at Lidl,groceries
+Aldi food shop,groceries
+Supermarket milk bread and eggs,groceries
+Vegetables and fruit,groceries
+Weekly groceries,groceries
+Carrefour shopping,groceries
+Corner shop snacks and water,groceries
+Rice pasta and canned beans,groceries
+Organic produce from the farmers market,groceries
+Butcher chicken and mince,groceries
+Bus ticket,transport
+Train ticket home,transport
+Taxi to the station,transport
+Uber trip,transport
+Lyft ride,transport
+Fuel for the car,transport
+Gas station,transport
+Parking fee,transport
+Subway card top up,transport
+Bike repair,transport
+Car insurance,transport
+Flight to visit family,transport
+E-scooter rental,transport
+Monthly rent,housing
+Rent payment to landlord,housing
+Dorm room fee,housing
+Student accommodation,housing
+Security deposit for flat,housing
+Home contents insurance,housing
+IKEA furniture for the flat,housing
+Mortgage payment,housing
+Gas and electric bill,utilities
+Water bill,utilities
+Internet broadband,utilities
+Wifi router bill,utilities
+Phone bill,utilities
+Mobile data top up,utilities
+Energy supplier payment,utilities
+Council tax,utilities
+Heating bill,utilities
+Movie tickets,entertainment
+Cinema popcorn,entertainment
+Bowling night,entertainment
+Festival tickets,entertainment
+Theatre show,entertainment
+Steam game purchase,entertainment
+PlayStation game,entertainment
+Museum entry,entertainment
+Drinks at the pub,entertainment
+Club entry fee,entertainment
+Escape room with friends,entertainment
+Live music gig,entertainment
+Amazon order,shopping
+Clothes from Zara,shopping
+Sneakers,shopping
+Headphones,shopping
+New laptop charger,shopping
+Birthday gift for a friend,shopping
+T-shirt and jeans,shopping
+Phone case,shopping
+Shopping mall,shopping
+Winter coat,shopping
+Backpack,shopping
+Pharmacy prescription,health
+Doctor visit,health
+Gym membership,health
+Vitamins,health
+Dental checkup,health
+Contact lenses,health
+Physiotherapy session,health
+Cold medicine from the chemist,health
+Health insurance,health
+Optician glasses,health
+Netflix,subscriptions
+Spotify,subscriptions
+Disney plus monthly,subscriptions
+YouTube premium,subscriptions
+iCloud storage plan,subscriptions
+Amazon Prime membership,subscriptions
+Apple Music subscription,subscriptions
+ChatGPT Plus subscription,subscriptions
+Adobe Creative Cloud,subscriptions
+Xbox Game Pass,subscriptions
+Tuition fees,education
+University textbooks,education
+Coursera certificate,education
+Online programming course,education
+Exam registration fee,education
+Notebooks and pens,education
+Printing lecture notes,education
+Library fine,education
+Language school lessons,education
+Calculator for maths class,education
+Noodle bar dinner,food
+Fish and chips,food
+Smoothie,food
+Brunch with friends,food
+Tacos from a food truck,food
+Grocery delivery from Ocado,groceries
+Cleaning supplies and toilet paper,groceries
+Cheese and yoghurt,groceries
+Bread and coffee beans for home,groceries
+Coach ticket to London,transport
+Tram fare,transport
+Monthly travel card,transport
+Car service and MOT,transport
+Toll road charge,transport
+Rental bond,housing
+Letting agency fee,housing
+Moving van,housing
+Electricity top up,utilities
+SIM only plan,utilities
+Water and sewage charges,utilities
+Football match tickets,entertainment
+Comedy show tickets,entertainment
+Gig tickets,entertainment
+Board game cafe,entertainment
+Karaoke night,entertainment
+Boots from a shoe shop,shopping
+Trainers from Nike,shopping
+Hoodie from Uniqlo,shopping
+Sunglasses,shopping
+eBay purchase,shopping
+Hospital parking and appointment,health
+GP appointment,health
+Clinic consultation,health
+Therapy session,health
+Blood test,health
+Skincare from the pharmacy,health
+Duolingo Plus,subscriptions
+Notion subscription,subscriptions
+Monthly app subscription,subscriptions
+Newspaper subscription,subscriptions
+Course materials,education
+Udacity nanodegree,education
+School trip fee,education
+Graphing calculator,education

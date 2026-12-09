@@ -1,0 +1,6 @@
+{
+    "errors": {
+        "amount": "must be greater than 0",
+        "description": "must be a non-empty string"
+    }
+}
